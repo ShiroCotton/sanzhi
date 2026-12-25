@@ -74,7 +74,7 @@ netstat -ano | Select-String " $((Get-Process Sanzhi).Id)$"
 | | Mac | Windows |
 |---|---|---|
 | Measured on | MacBook, M2 chip, 8 GB, inside a busy chat app | Test computer with 2 cores, Windows Server 2025 |
-| Next word in the same window | under 0.05 s | most under 0.05 s, slowest 0.5 s |
+| Next word in the same window | under 0.05 s | most under 0.05 s, slowest 0.3 s |
 | Another part of the window | 0.2 to 0.4 s | 0.1 to 0.5 s |
 | First word after you press the key | about 1 s | under 0.5 s |
 | Memory with hover off | about 13 MB | about 26 MB |
