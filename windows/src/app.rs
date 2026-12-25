@@ -56,8 +56,8 @@ struct App {
     fine: Option<(Rect, Instant)>,
     /// Where we last asked to read the screen, and whether the cursor was at rest.
     asked: Option<(Point, bool)>,
-    /// The question that the reader works on: number, kind, since when.
-    waiting: Option<(u32, char, Instant)>,
+    /// The question that the reader works on: number, kind, since when, and where the cursor was.
+    waiting: Option<(u32, char, Instant, Point)>,
     seq: u32,
     reader: Option<Reader>,
     /// The card and the yellow mark. They stay ready while hover is on.
@@ -111,6 +111,7 @@ fn monitor() -> Monitor { SCREEN.get().unwrap_or_else(|| { let m = Monitor::at(c
 /// Where the cursor is, in points.
 fn mouse() -> Point { let (p, u) = (cursor(), monitor().u); Point::new(p.x as f64 / u, -p.y as f64 / u) }
 fn times(r: Rect, k: f64) -> Rect { rect(r.origin.x * k, r.origin.y * k, r.size.width * k, r.size.height * k) }
+fn far(a: Point, b: Point) -> bool { (a.x - b.x).hypot(a.y - b.y) >= 2.0 }
 fn middle(r: Rect) -> Point { Point::new(r.origin.x + r.size.width / 2.0, r.origin.y + r.size.height / 2.0) }
 fn grow(r: Rect, d: f64) -> Rect { rect(r.origin.x - d, r.origin.y - d, r.size.width + d * 2.0, r.size.height + d * 2.0) }
 fn join(a: Rect, b: Rect) -> Rect {
@@ -188,7 +189,7 @@ fn request(kind: char, seq: u32, p: Point) -> Req {
 fn read_screen(kind: char, p: Point) {
     with(|a| {
         a.seq = a.seq.wrapping_add(1);
-        a.waiting = (kind != 'P').then(|| (a.seq, kind, Instant::now()));
+        a.waiting = (kind != 'P').then(|| (a.seq, kind, Instant::now(), mouse()));
         let q = request(kind, a.seq, p);
         ask(a, q);
     });
@@ -200,18 +201,22 @@ fn hit(f: Found) -> Hit { let k = 1.0 / monitor().u; Hit { word: f.word, at: tim
 fn heard() {
     while let Some(s) = with(|a| a.reader.as_ref().and_then(|r| r.said.try_recv().ok())).flatten() {
         // Only the answer to the newest question counts.
-        let kind = |n: u32| with(|a| a.waiting.take_if(|w| w.0 == n)).flatten().map(|w| w.1);
+        let asked = |n: u32| with(|a| a.waiting.take_if(|w| w.0 == n)).flatten();
         let ready = || with(|a| a.on && a.stirred && a.scrolled.is_none()) == Some(true);
         match s {
             Say::Word(n, f) => {
-                let Some(kind) = kind(n) else { continue };
+                let Some((_, kind, ..)) = asked(n) else { continue };
                 let h = hit(f);
                 with(|a| a.fine = Some((h.line, Instant::now())));
                 if !ready() { continue }
                 // The cursor may have left while we were reading.
                 if kind != 'C' && inside(grow(h.at, 4.0), mouse()) { with(|a| a.hit = None); show_popup(h) } else { track() }
             }
-            Say::Nothing(n) => if kind(n).is_some() { with(|a| (a.hit, a.fine) = (None, None)); }
+            Say::Nothing(n) => if let Some((.., p)) = asked(n) {
+                with(|a| (a.hit, a.fine) = (None, None));
+                // That was about the place where the cursor was. It can be on a known word by now.
+                if ready() && far(p, mouse()) { track() }
+            }
             // Maybe the word under a waiting cursor is known now.
             Say::More => if ready() && with(|a| a.pop.is_none() && a.hit.is_none()) == Some(true) { track() },
             Say::Moved => page_moved(),
@@ -324,6 +329,8 @@ fn tick() {
     if strayed() { return mouse_moved() }
     settle();
     let p = mouse();
+    // Over our own panels, or with a button down, there is nothing to read.
+    let not_now = over_own_window() || [VK_LBUTTON, VK_RBUTTON, VK_MBUTTON].iter().any(|k| unsafe { GetAsyncKeyState(k.0 as i32) } < 0);
     enum Do { Nothing, Read(char), Stop }
     let what = with(|a| {
         if let Some(t) = a.scrolled {
@@ -334,18 +341,16 @@ fn tick() {
         let still = a.moved.elapsed();
         let known = a.hit.as_ref().is_some_and(|h| inside(grow(h.at, 4.0), p)) || a.pop.as_ref().is_some_and(|o| inside(grow(o.at, 3.0), p) || inside(join(o.card, o.at), p));
         let busy = a.waiting.is_some_and(|w| w.2.elapsed() < Duration::from_secs(1));
-        if a.stirred && !known && !busy && (a.speed <= SLOW || still > REST) {
+        if a.stirred && !known && !busy && !not_now && (a.speed <= SLOW || still > REST) {
             // Read at once, also while the cursor still moves. At rest, look again when a quick read found nothing.
             let sure = still > REST_SURE;
-            let done = a.asked.is_some_and(|(q, was_sure)| (q.x - p.x).hypot(q.y - p.y) < 2.0 && (was_sure || !sure));
+            let done = a.asked.is_some_and(|(q, was_sure)| !far(q, p) && (was_sure || !sure));
             if !done { a.asked = Some((p, sure)); return Do::Read(if sure { 'H' } else { 'G' }) }
         }
         // An answer that found nothing can still need the second look.
         if still > Duration::from_millis(if busy { 1500 } else { 200 }) { Do::Stop } else { Do::Nothing }
     });
-    let down = || [VK_LBUTTON, VK_RBUTTON, VK_MBUTTON].iter().any(|k| unsafe { GetAsyncKeyState(k.0 as i32) } < 0);
     match what {
-        Some(Do::Read('G' | 'H')) if over_own_window() || down() => {}
         Some(Do::Read(k)) => read_screen(k, p),
         Some(Do::Stop) => cancel(Job::Tick),
         _ => {}
@@ -601,8 +606,9 @@ fn felt(l: LPARAM) {
             // A click can change the page too.
             if b & (RI_MOUSE_LEFT_BUTTON_DOWN | RI_MOUSE_WHEEL | RI_MOUSE_HWHEEL) != 0 && !over_own_window() { page_moved() }
         }
-        // A fast mouse reports up to 8,000 times a second. The timer catches what is skipped here.
-        if with(|a| a.on && a.moved.elapsed() > Duration::from_millis(3)) == Some(true) { if strayed() { mouse_moved() } } else if b == 0 && with(|a| a.on) == Some(true) { start_timer() }
+        // A fast mouse reports up to 8,000 times a second, and a report can come before the cursor is there. The timer catches what is missed here.
+        if with(|a| a.on) != Some(true) { return }
+        if with(|a| a.moved.elapsed() > Duration::from_millis(3)) == Some(true) && strayed() { mouse_moved() } else if b == 0 { start_timer() }
     }
 }
 

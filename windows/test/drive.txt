@@ -32,6 +32,14 @@ ram on, idle
 wait 4000
 ram on, 5 seconds later
 
+say From an empty place onto a word in one step. Then once more, while other programs keep 2 cores busy
+jump 15
+busy 2
+jump 15
+busy 0
+to 1500 900 200
+wait 500
+
 say A shop sign, and a video that gets a new line under the cursor
 # The wheel only moves the window under the cursor
 to 1000 500 200

@@ -6,6 +6,7 @@ use crate::scenes::{self, *};
 use crate::store::{Saved, Store};
 use crate::ui::*;
 use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::time::{Duration, Instant};
 use windows::Win32::Devices::Display::*;
 use windows::Win32::Foundation::*;
@@ -141,8 +142,10 @@ fn visit(word: &str, ms: u64, store: &Path) -> Option<(i64, String)> {
     look();
     let seen = seen?;
     pause(780);
-    let read = Store::open(store.into()).today.last().map(|t| t.0.clone()).unwrap_or_default();
-    Some((seen.as_millis() as i64 - arrived.as_millis() as i64, read))
+    // A word counts after its card was open for 0.7 seconds. A card for a word on the way can come first, so wait a little more.
+    let read = || Store::open(store.into()).today.last().map(|t| t.0.clone()).unwrap_or_default();
+    for _ in 0..12 { if read() == word { break } pause(50) }
+    Some((seen.as_millis() as i64 - arrived.as_millis() as i64, read()))
 }
 fn seen_now(before: &Option<RECT>) -> bool { let c = card(); c.is_some() && c != *before }
 
@@ -208,6 +211,7 @@ fn set_scale(percent: i32) {
     }
 }
 
+static WORK: AtomicBool = AtomicBool::new(false);
 fn drive(script: &str, out: &Path, app: &str) {
     let store = std::path::PathBuf::from(std::env::var_os("SANZHI_DATA").expect("SANZHI_DATA"));
     let mut times: Vec<(i64, bool)> = vec![];
@@ -253,6 +257,32 @@ fn drive(script: &str, out: &Path, app: &str) {
                 let mut t: Vec<i64> = times[before..].iter().map(|t| t.0).collect();
                 t.sort();
                 if !t.is_empty() { println!("{} words, {} right. After the cursor arrived: middle {} ms, 9 of 10 under {} ms, slowest {} ms", t.len(), times[before..].iter().filter(|t| t.1).count(), t[t.len() / 2], t[t.len() * 9 / 10], t[t.len() - 1]) }
+            }
+            // Rests next to the page, and then lands on a word in one step.
+            "jump" => {
+                let mut t = vec![];
+                for _ in 0..n(1) {
+                    to(1500, 900);
+                    pause(700);
+                    let all = free_words();
+                    if all.is_empty() { println!("  no word is free"); continue }
+                    dice = dice.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                    let w = &all[(dice >> 8) as usize % all.len()];
+                    let start = Instant::now();
+                    to(w.1, w.2);
+                    while card().is_none() && start.elapsed() < Duration::from_secs(3) { pause(1) }
+                    if card().is_none() { println!("  {:.1} {} at {},{}: NO CARD", now(), w.0, w.1, w.2) }
+                    t.push(start.elapsed().as_millis());
+                }
+                t.sort();
+                if !t.is_empty() { println!("{} jumps: middle {} ms, 9 of 10 under {} ms, slowest {} ms", t.len(), t[t.len() / 2], t[t.len() * 9 / 10], t[t.len() - 1]) }
+            }
+            // Other programs that keep this many cores busy. 0 stops them.
+            "busy" => {
+                WORK.store(false, Relaxed);
+                pause(50);
+                WORK.store(true, Relaxed);
+                for _ in 0..n(1) { std::thread::spawn(|| while WORK.load(Relaxed) { std::hint::spin_loop() }); }
             }
             // Leaves the word: how long until the card is gone.
             "away" => {
