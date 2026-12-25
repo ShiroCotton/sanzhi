@@ -1,0 +1,4 @@
+# The C runtime goes into Sanzhi.exe. Without this the app does not start on a PC that never installed it (VCRUNTIME140.dll).
+[target.x86_64-pc-windows-msvc]
+# DEPENDENTLOADFLAG: system libraries only come from the system folder, never from the folder of Sanzhi.exe.
+rustflags = ["-C", "target-feature=+crt-static", "-C", "link-arg=/DEPENDENTLOADFLAG:0x800"]

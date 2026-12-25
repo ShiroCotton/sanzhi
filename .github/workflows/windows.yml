@@ -1,0 +1,102 @@
+name: Windows
+# Builds Sanzhi.exe on a real Windows computer, runs the tests, and uses the app with a real mouse and keyboard.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['site/**', 'docs/**', '**.md', '.github/ISSUE_TEMPLATE/**', '.github/workflows/website.yml']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Make the dictionary
+        run: python -I tools/build_dict.py
+      - uses: actions/cache/restore@v6
+        id: before
+        with:
+          path: |
+            ~/.cargo/registry
+            windows/target
+          key: windows-${{ hashFiles('windows/Cargo.lock', 'windows/Cargo.toml', 'windows/.cargo/config.toml') }}
+      - name: Build
+        working-directory: windows
+        run: |
+          cargo build --release --locked
+          mkdir -p ../out/Sanzhi
+          cp target/release/Sanzhi.exe ../out/Sanzhi/
+          cargo build --release --locked --features try
+          cp target/release/Sanzhi.exe ../out/try.exe
+          cd ..
+          python -I tools/licences.py windows x86_64-pc-windows-msvc out/Sanzhi/Licences.txt
+          powershell -Command "Compress-Archive -Path out/Sanzhi/* -DestinationPath out/Sanzhi-Windows.zip"
+          ls -la out out/Sanzhi
+      - uses: actions/cache/save@v6
+        if: steps.before.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ~/.cargo/registry
+            windows/target
+          key: windows-${{ hashFiles('windows/Cargo.lock', 'windows/Cargo.toml', 'windows/.cargo/config.toml') }}
+      - name: Tests
+        working-directory: windows
+        run: cargo test --release --locked
+      - name: Pictures of every panel
+        run: mkdir -p out/panels && out/try.exe --render out/panels && ls out/panels
+      - name: Use the app
+        if: ${{ !cancelled() }}
+        run: |
+          export SANZHI_DATA="$(cygpath -w "$PWD/out/data")"
+          mkdir -p out/shots
+          "/c/Program Files/Google/Chrome/Application/chrome.exe" --no-first-run --no-default-browser-check --user-data-dir="$(cygpath -w "$RUNNER_TEMP/chrome")" --window-position=60,40 --window-size=1100,900 --app="file:///$(cygpath -m "$PWD/windows/test/page.html")" >/dev/null 2>&1 &
+          sleep 6
+          SANZHI_TRACE=1 out/Sanzhi/Sanzhi.exe 2> out/trace.txt &
+          sleep 3
+          out/try.exe --drive windows/test/drive.txt out/shots "$(cygpath -w "$PWD/out/Sanzhi/Sanzhi.exe")"
+          out/try.exe --drive windows/test/drive-150.txt out/shots "$(cygpath -w "$PWD/out/Sanzhi/Sanzhi.exe")"
+      - name: No network connection
+        if: ${{ !cancelled() }}
+        shell: powershell
+        run: |
+          if (-not (Get-Process Sanzhi -ErrorAction SilentlyContinue)) { Start-Process out/Sanzhi/Sanzhi.exe; Start-Sleep 5 }
+          # The command from the website. The same question about Windows itself (process 4) must find something.
+          $app = netstat -ano | Select-String " $((Get-Process Sanzhi).Id)$"
+          $windows = netstat -ano | Select-String " 4$"
+          "Sanzhi: $(@($app).Count), Windows: $(@($windows).Count)"
+          if ($app -or -not $windows) { $app; exit 1 }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: test
+          path: |
+            out/panels
+            out/shots
+            out/data
+            out/trace.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: out/Sanzhi-Windows.zip
+  reader:
+    # The reader with a made-up screen. The threads run a little differently every time, so the tests run ten times.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Make the dictionary
+        run: python3 -I tools/build_dict.py
+      - name: Tests
+        working-directory: windows
+        run: |
+          cargo test --release --locked --no-run
+          for i in 1 2 3 4 5 6 7 8 9 10; do cargo test --release --locked -- --nocapture --test-threads 1; done

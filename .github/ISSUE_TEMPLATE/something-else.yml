@@ -1,0 +1,14 @@
+name: Something else
+description: A bug or an idea.
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, or what would you like?
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Your computer
+      placeholder: MacBook Air M2, macOS 15 / Windows 11

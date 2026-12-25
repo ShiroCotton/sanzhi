@@ -1,0 +1,6 @@
+/target
+/dist
+/social
+/windows/target
+/Resources/dict.tsv
+.DS_Store

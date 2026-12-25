@@ -1,0 +1,37 @@
+[package]
+name = "sanzhi"
+version = "1.0.0"
+edition = "2024"
+default-run = "sanzhi"
+
+# sanzhi        : menu bar app. AppKit only, so it stays small all day.
+# sanzhi-reader : reads the screen. Starts on hover, quits by itself when idle.
+[[bin]]
+name = "sanzhi"
+path = "src/main.rs"
+[[bin]]
+name = "sanzhi-reader"
+path = "src/reader/main.rs"
+
+[features]
+# Extra ways to start, only for tests. The app that people download is built without them.
+try = []
+
+[dependencies]
+objc2 = "0.6"
+block2 = "0.6"
+dispatch2 = "0.3"
+libc = "0.2"
+objc2-foundation = "0.3"
+objc2-core-foundation = "0.3"
+objc2-core-graphics = "0.3"
+objc2-app-kit = "0.3"
+objc2-vision = "0.3"
+objc2-screen-capture-kit = "0.3"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

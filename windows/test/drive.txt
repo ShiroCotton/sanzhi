@@ -1,0 +1,98 @@
+# Steps for `--drive`. See src/trial.rs.
+screen 1920 1080
+wait 600
+say Hover off
+shot 01-start
+# A click anywhere else closes King's panel
+to 1000 700 200
+click
+wait 300
+ram off
+
+say Hover on, first word
+to 500 330 200
+wait 300
+key
+on 公园 300
+shot 02-first-word
+ram on
+
+say One word after the other, at 100 percent
+tour 40
+shot 03-tour
+say After a scroll
+tour 24 wheel
+shot 04-scroll
+wheel 30
+wait 400
+on 散步 250
+away 1500 900
+wait 400
+ram on, idle
+wait 4000
+ram on, 5 seconds later
+
+say A shop sign, and a video that gets a new line under the cursor
+# The wheel only moves the window under the cursor
+to 1000 500 200
+wheel -60
+wait 600
+on 茶馆 250
+shot 15-sign
+away 760 640
+wait 1600
+on 电影 250
+wait 1500
+shot 16-video
+to 1000 500 200
+wheel 60
+away 1500 900
+wait 500
+
+say Buttons on the card
+on 温柔 250
+press Save
+shot 05-saved
+on 聪明 250
+press Save
+wait 100
+press Speak
+wait 700
+shot 06-speak
+# N closes the question about a Chinese voice, if there is one
+keys 31
+wait 300
+away 1500 900
+key
+wait 300
+shot 07-off
+wait 1200
+ram off again
+
+say King's panel
+again
+shot 08-menu
+press Record
+shot 09-record
+# F9 alone, then the panel shows it
+keys 43
+wait 300
+shot 10-key-f9
+press Practice
+wait 500
+shot 11-practice
+press Show
+shot 12-answer
+press GotIt
+press Show
+press GotIt
+wait 200
+shot 13-done
+press Close
+store
+to 500 330 200
+keys 43
+on 公园 300
+shot 14-f9-works
+away 1500 900
+keys 43

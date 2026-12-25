@@ -1,0 +1,41 @@
+name: Wrong reading
+description: Sanzhi shows the wrong pinyin or the wrong English.
+title: "Wrong reading: "
+labels: ["reading"]
+body:
+  - type: input
+    id: word
+    attributes:
+      label: The word
+      placeholder: 行
+    validations:
+      required: true
+  - type: textarea
+    id: sentence
+    attributes:
+      label: The sentence it is in
+      description: The sentence decides how a character is read. Leave out names and private things, this page is public.
+      placeholder: 请看第三行。
+    validations:
+      required: true
+  - type: input
+    id: shown
+    attributes:
+      label: What Sanzhi says
+      placeholder: xíng, to walk
+    validations:
+      required: true
+  - type: input
+    id: right
+    attributes:
+      label: What it should be
+      placeholder: háng, row
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Your computer
+      options:
+        - Mac
+        - Windows

@@ -1,0 +1,23 @@
+# The same at 150 percent, as most laptops have it.
+scale 150
+wait 800
+to 700 500 200
+wait 300
+say Hover on at 150 percent
+keys 43
+on 公园 300
+shot 20-first-word
+tour 30
+shot 21-tour
+tour 16 wheel
+shot 22-scroll
+again
+shot 23-menu
+away 1500 900
+keys 43
+wait 1300
+store
+again
+press Quit
+wait 1000
+ram after Quit

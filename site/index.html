@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sanzhi 三只: read Mandarin anywhere on your screen</title>
+<meta name="description" content="Point at a Mandarin word in a chat, a video or a photo. Sanzhi shows the pinyin and the English. For Mac and Windows. Everything runs on your computer.">
+<meta name="theme-color" content="#FFE9A8">
+<meta property="og:title" content="Sanzhi 三只">
+<meta property="og:description" content="Point at a Mandarin word anywhere on your screen and see the pinyin and the English. For Mac and Windows.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shirocotton.github.io/sanzhi/">
+<meta property="og:image" content="https://shirocotton.github.io/sanzhi/assets/cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="600">
+<meta property="og:image:alt" content="Cotton, Shiro and King in a flower meadow, next to the words Read Mandarin anywhere on your screen">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://shirocotton.github.io/sanzhi/">
+<link rel="icon" type="image/webp" href="assets/icon.webp">
+<link rel="stylesheet" href="style.css">
+<noscript><style>.loading *{opacity:1!important;filter:none!important;transform:none!important}.drop,.drop .panel,.note-pop,.ghost{visibility:hidden!important}.on-win{display:revert!important}.pick{display:none!important}</style></noscript>
+</head>
+<body class="loading">
+<a class="skip" href="#reads">Skip to content</a>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="Sanzhi, back to top"><img src="assets/icon.webp" alt="" width="36" height="36"><b>Sanzhi</b><span lang="zh">三只</span></a>
+  <nav class="menu" aria-label="Main">
+    <button type="button" data-panel="app" aria-expanded="false" aria-controls="drop">The app</button>
+    <button type="button" data-panel="hood" aria-expanded="false" aria-controls="drop">Under the hood</button>
+    <button type="button" data-panel="join" aria-expanded="false" aria-controls="drop">Take part</button>
+  </nav>
+  <a class="btn small" data-link="download" href="#install">Download</a>
+  <button class="burger" type="button" aria-label="Open menu" aria-expanded="false"><i></i><i></i></button>
+  <div class="drop" id="drop">
+    <div class="glide"></div>
+    <div class="panel" data-for="app">
+      <a href="#reads"><b>What it reads</b><span>Photos, chats, videos, documents</span></a>
+      <a href="#how"><b>How it works</b><span>One key, then point</span></a>
+      <a href="#name"><b>The three dogs</b><span>And what 三只 means</span></a>
+    </div>
+    <div class="panel" data-for="hood">
+      <a href="#privacy"><b>Privacy</b><span>Where every file goes</span></a>
+      <a href="#speed"><b>Speed and memory</b><span>Measured on an 8 GB MacBook</span></a>
+      <a href="#stack"><b>Built with</b><span>Rust, with no web view inside</span></a>
+    </div>
+    <div class="panel" data-for="join">
+      <a data-link="github" href="https://github.com/ShiroCotton/sanzhi"><b>Source code</b><span>Read it, build it, change it</span></a>
+      <a data-link="issues" href="https://github.com/ShiroCotton/sanzhi/issues/new?template=wrong-reading.yml"><b>Report a wrong reading</b><span>Send the sentence it got wrong</span></a>
+      <a data-link="donate" href="#join"><b>Donate</b><span>Help make the app better</span></a>
+    </div>
+  </div>
+</header>
+
+<div class="hero-wrap" id="top">
+  <section class="hero" id="hero">
+    <div class="sky"></div>
+    <canvas class="field" id="field" aria-hidden="true"></canvas>
+    <div class="hero-text">
+      <h1 data-words>Read Mandarin anywhere on your screen</h1>
+      <p class="lead rise"><span>Point at a word in a chat, a video or a photo.</span> <span>A small card shows the pinyin and the English.</span></p>
+      <div class="row rise">
+        <a class="btn for-mac" data-link="mac" href="https://github.com/ShiroCotton/sanzhi/releases/latest/download/Sanzhi-Mac.zip">Download for Mac</a>
+        <a class="btn for-win" data-link="win" href="https://github.com/ShiroCotton/sanzhi/releases/latest/download/Sanzhi-Windows.zip">Download for Windows</a>
+        <a class="btn light code-link" data-link="github" href="https://github.com/ShiroCotton/sanzhi">See the code</a>
+      </div>
+    </div>
+    <p class="hint rise" id="hint"><span class="fine">Point at a flower to read it. Drag one, it springs back.</span><span class="coarse">Tap a flower to read it. Drag one, it springs back.</span></p>
+  </section>
+</div>
+
+<main>
+  <section class="block" id="reads">
+    <div class="head">
+      <h2 data-words>Pictures too, not only text</h2>
+      <p class="rise">Sanzhi looks at the screen itself. A shop sign in a photo, a video subtitle and a chat message all work the same way. Try it here.</p>
+    </div>
+    <div class="tabs rise" role="tablist" aria-label="What Sanzhi reads">
+      <span class="pill"></span>
+      <button role="tab" aria-selected="true" data-scene="photo">Photo</button>
+      <button role="tab" aria-selected="false" data-scene="chat">Chat</button>
+      <button role="tab" aria-selected="false" data-scene="video">Video</button>
+      <button role="tab" aria-selected="false" data-scene="page">Document</button>
+    </div>
+    <div class="stage" id="stage">
+      <div class="scene photo on" data-name="photo">
+        <div class="shot">
+          <img src="assets/shop.webp" alt="A small noodle shop at dusk with a wooden sign and a menu board" loading="lazy">
+          <p class="sign" lang="zh"><span class="w" data-w="牛肉">牛肉</span><span class="w" data-w="面馆">面馆</span></p>
+          <div class="board" lang="zh">
+            <p><span class="w" data-w="今日">今日</span><span class="w" data-w="推荐">推荐</span></p>
+            <p><span class="w" data-w="牛肉面">牛肉面</span><i>28</i></p>
+            <p><span class="w" data-w="小笼包">小笼包</span><i>18</i></p>
+            <p><span class="w" data-w="豆浆">豆浆</span><i>5</i></p>
+          </div>
+        </div>
+      </div>
+      <div class="scene chat" data-name="chat">
+        <div class="window">
+          <div class="bar"><i></i><i></i><i></i><b lang="zh">三只</b></div>
+          <div class="msgs" lang="zh">
+            <div class="msg"><img src="assets/head-cotton.webp" alt="Cotton"><p><span class="w" data-w="今天">今天</span><span class="w" data-w="天气">天气</span><span class="w" data-w="真">真</span><span class="w" data-w="好">好</span></p></div>
+            <div class="msg"><img src="assets/head-king.webp" alt="King"><p><span class="w" data-w="明天">明天</span><span class="w" data-w="去">去</span><span class="w" data-w="公园">公园</span><span class="w" data-w="散步">散步</span><span class="w" data-w="吗">吗</span>？</p></div>
+            <div class="msg me"><p><span class="w" data-w="好">好</span><span class="w" data-w="的">的</span>，<span class="w" data-w="下午">下午</span><span class="w" data-w="见">见</span>！</p><img src="assets/head-shiro.webp" alt="Shiro"></div>
+            <div class="msg"><img src="assets/head-cotton.webp" alt="Cotton"><p><span class="w" data-w="我">我</span><span class="w" data-w="想">想</span><span class="w" data-w="喝">喝</span><span class="w" data-w="奶茶">奶茶</span></p></div>
+          </div>
+        </div>
+      </div>
+      <div class="scene video" data-name="video">
+        <div class="film">
+          <img class="d1" src="assets/king.webp" alt="King, a black labrador, sitting in a meadow" loading="lazy">
+          <p class="sub" lang="zh"><span class="w" data-w="慢慢来">慢慢来</span>，<span class="w" data-w="不">不</span><span class="w" data-w="着急">着急</span></p>
+          <div class="ctrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg><span><i></i></span><small>1:12</small></div>
+        </div>
+      </div>
+      <div class="scene page" data-name="page">
+        <div class="paper" lang="zh">
+          <h3><span class="w" data-w="学习">学习</span><span class="w" data-w="中文">中文</span></h3>
+          <p><span class="w" data-w="学习">学习</span><span class="w" data-w="中文">中文</span><span class="w" data-w="需要">需要</span><span class="w" data-w="时间">时间</span>，<span class="w" data-w="但是">但是</span><span class="w" data-w="很">很</span><span class="w" data-w="有意思">有意思</span>。</p>
+          <hr><hr><hr class="s">
+          <img src="assets/cream.webp" alt="" loading="lazy">
+          <hr><hr class="s">
+        </div>
+      </div>
+      <svg class="ghost" id="ghost" viewBox="0 0 28 34" aria-hidden="true"><path d="M3 2.5v24.2l6.1-5.6 3.9 9.4 4.6-1.9-3.9-9.2h8.4z" fill="#0A0A0A" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
+    </div>
+  </section>
+
+  <section class="block" id="how">
+    <div class="head">
+      <h2 data-words>One key, then point</h2>
+      <p class="rise">Sanzhi sleeps next to the clock until you press the key. Press it again and it goes back to sleep.</p>
+    </div>
+    <div class="steps">
+      <article class="tile sky-blue rise">
+        <div class="art keyart">
+          <div class="toast" id="toastdemo"><img src="assets/head-king.webp" alt=""><b>Hover on</b></div>
+          <button class="key" id="key" type="button" aria-label="Press left Control"><span>⌃</span><b>control</b></button>
+        </div>
+        <h3>Press left Control</h3>
+        <p>King tells you that hover is on. You can pick another key in his panel. Try it, the key works on this page too.</p>
+      </article>
+      <article class="tile butter rise">
+        <div class="art cardart">
+          <div class="mini" id="mini">
+            <img class="peek" src="assets/head-shiro.webp" alt="">
+            <div class="top"><b lang="zh">散步</b><i class="ic snd"></i><i class="ic add"></i></div>
+            <span class="py">sànbù</span>
+            <span class="en">to take a walk, to go for a walk</span>
+            <div class="sent"><div><p>Shall we take a walk in the park tomorrow?</p></div></div>
+          </div>
+          <button class="opt" id="opt" type="button"><span>⌥</span> Hold for the whole sentence</button>
+        </div>
+        <h3>Point at a word</h3>
+        <p>The card shows the pinyin, the meaning and each character by itself. On a Mac, hold Option to see the whole sentence in English.</p>
+      </article>
+      <article class="tile soft rise">
+        <div class="art practice">
+          <img class="peek big" src="assets/head-cotton.webp" alt="">
+          <div class="quiz" id="quiz">
+            <small>1 of 4</small><div class="prog"><i></i></div>
+            <b class="q" lang="zh">朋友</b>
+            <div class="ans"><span class="py">péngyou</span><span class="en">friend</span></div>
+            <p class="ask">Do you remember this one?</p>
+            <div class="qrow"><button type="button" class="again">Again</button><button type="button" class="ok">Show answer</button></div>
+          </div>
+        </div>
+        <h3>Save it, then practice</h3>
+        <p>Press + on the card to keep a word, then practice it from King's panel. A word you know comes back after 1 day, then 2, then 4.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="block dark" id="privacy">
+    <div class="inner">
+      <div class="head left">
+        <h2 data-words>Everything stays on your computer</h2>
+        <p class="rise">Sanzhi has to see your screen to read it, so it should be easy to check what happens to that picture. There is no account, no server and no network code in the app.</p>
+      </div>
+      <div class="flow rise" id="flow">
+        <ol>
+          <li><b>Screen</b><span>A picture of the area around your pointer</span></li>
+          <li><b>Reader</b><span>Finds the characters in it</span></li>
+          <li><b>Dictionary</b><span>202,214 rows, inside the app</span></li>
+          <li><b>Card</b><span>Pinyin and English</span></li>
+        </ol>
+        <div class="track"><i></i></div>
+        <em>Your computer</em>
+      </div>
+      <div class="where rise">
+        <table>
+          <thead><tr><th scope="col">What</th><th scope="col">Where it goes</th></tr></thead>
+          <tbody>
+            <tr><td>The picture of your screen</td><td>Used to find the word, then dropped. Never saved, never sent.</td></tr>
+            <tr><td>Words you save</td><td><code>words.tsv</code>, a plain text file on your computer</td></tr>
+            <tr><td>Words you read today</td><td><code>today.tsv</code>, same folder</td></tr>
+            <tr><td>Your on/off key</td><td><code>key.tsv</code>, same folder</td></tr>
+            <tr><td>Keys you press</td><td>Each one is only checked for your on/off key, and for Option on a Mac. What you type is never kept.</td></tr>
+            <tr><td>Whole sentence in English</td><td>Only on a Mac, with Apple's own translator. The first time, macOS downloads the language from Apple.</td></tr>
+          </tbody>
+        </table>
+        <div class="proof">
+          <p>Check it yourself. Open Sanzhi first. This lists every network connection of the app, and it finds nothing.</p>
+          <div class="on-mac">
+            <button type="button" class="code"><code>pgrep -f Sanzhi.app/Contents/MacOS | xargs -I{} lsof -nP -i -a -p {}</code><span>Copy</span></button>
+            <p class="path">Your files: <code>~/Library/Application Support/Sanzhi/</code></p>
+          </div>
+          <div class="on-win">
+            <button type="button" class="code"><code>netstat -ano | Select-String " $((Get-Process Sanzhi).Id)$"</code><span>Copy</span></button>
+            <p class="path">Your files: <code>%APPDATA%\Sanzhi</code></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="speed">
+    <div class="head">
+      <h2 data-words>Made for a laptop with 8 GB</h2>
+      <p class="rise">Measured on a MacBook with an M2 chip and 8 GB of memory, inside a busy chat app.</p>
+    </div>
+    <dl class="nums">
+      <div class="rise"><dt>Next word in the same window</dt><dd><small>under</small> <span data-count="0.05" data-dec="2">0.05</span><small>s</small></dd></div>
+      <div class="rise"><dt>First word after you press the key</dt><dd><small>about</small> <span data-count="1">1</span><small>s</small></dd></div>
+      <div class="rise"><dt>Memory while hover is on and waiting</dt><dd><small>about</small> <span data-count="65">65</span><small>MB</small></dd></div>
+      <div class="rise"><dt>Size of the app on disk</dt><dd><span data-count="14">14</span><small>MB</small></dd></div>
+    </dl>
+    <p class="note rise">While it reads, memory goes up to about 200 MB for a moment. With hover off it is about 13 MB, and the reader closes itself after 3 minutes. On Windows the app uses about 50 MB while it waits, and takes 25 MB on disk.</p>
+
+    <div class="stack" id="stack">
+      <div class="head left"><h2 data-words>Built with</h2><p class="rise">One dictionary, one look, two apps. The heavy part only runs when you need it.</p></div>
+      <ul class="rise">
+        <li><b>Rust</b><span>Both apps. Native windows and drawing, no web view, no Electron</span></li>
+        <li><b>On a Mac</b><span>AppKit, ScreenCaptureKit for the picture around your pointer, and Apple Vision to read it. One small Swift helper asks Apple's on-device translator</span></li>
+        <li><b>On Windows</b><span>Win32 and Direct2D. PP-OCRv6 reads the picture, an open model that is part of the app</span></li>
+        <li><b>CC-CEDICT</b><span>The open Chinese to English dictionary, CC BY-SA 4.0</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block name" id="name">
+    <div class="head">
+      <h2 class="zh" lang="zh"><span class="w big" data-w="三">三</span><span class="w big" data-w="只">只</span></h2>
+      <p class="rise">Sānzhī means “three of them”. 只 is the word you use to count animals, and there are three dogs in this app.</p>
+    </div>
+    <div class="dogs">
+      <figure class="cotton"><img src="assets/cotton.webp" alt="Cotton, a cream pomeranian with a black harness" loading="lazy"><figcaption><b>Cotton</b><span>Runs your practice</span></figcaption></figure>
+      <figure class="shiro"><img src="assets/shiro.webp" alt="Shiro, a small white dog with a yellow harness" loading="lazy"><figcaption><b>Shiro</b><span>Brings every card</span></figcaption></figure>
+      <figure class="king"><img src="assets/king.webp" alt="King, a black labrador with a blue vest" loading="lazy"><figcaption><b>King</b><span>Lives next to the clock</span></figcaption></figure>
+    </div>
+    <div class="langs rise">
+      <p><b>Mandarin today.</b> More languages will come later.</p>
+      <a class="btn light" data-link="ideas" href="https://github.com/ShiroCotton/sanzhi/issues/new/choose">Ask for a language</a>
+    </div>
+  </section>
+
+  <section class="block" id="install">
+    <div class="install">
+      <div class="head left">
+        <h2 data-words>Install it in a minute</h2>
+        <div class="pick rise" role="group" aria-label="Your computer">
+          <button type="button" data-os="mac" aria-pressed="true">Mac</button>
+          <button type="button" data-os="win" aria-pressed="false">Windows</button>
+        </div>
+        <div class="on-mac">
+          <p>For Macs with an Apple chip, macOS 15 or newer. Free for personal use.</p>
+          <a class="btn" data-link="mac" href="https://github.com/ShiroCotton/sanzhi/releases/latest/download/Sanzhi-Mac.zip">Download for Mac <small>5.9 MB</small></a>
+        </div>
+        <div class="on-win">
+          <p>For Windows 11, and Windows 10 from version 2004. Free for personal use.</p>
+          <a class="btn" data-link="win" href="https://github.com/ShiroCotton/sanzhi/releases/latest/download/Sanzhi-Windows.zip">Download for Windows <small>14 MB</small></a>
+        </div>
+      </div>
+      <ol class="rise on-mac">
+        <li><b>Open the zip and drag Sanzhi to Applications</b></li>
+        <li><b>Open it, then allow it once</b><span>The first time, your Mac stops it. Click Done, open System Settings, go to Privacy &amp; Security, scroll down and click Open Anyway.</span></li>
+        <li><b>Allow Screen Recording</b><span>Sanzhi needs this to see the words under your pointer. Click Allow screen reading in King's panel, next to the clock, then switch Sanzhi on.</span></li>
+        <li><b>Press left Control and point</b></li>
+      </ol>
+      <ol class="rise on-win">
+        <li><b>Open the zip and drag Sanzhi to your Desktop</b><span>Any folder is fine.</span></li>
+        <li><b>Open it, then allow it once</b><span>If Windows asks, click More info, then Run anyway.</span></li>
+        <li><b>Find King next to the clock</b><span>If you do not see him, click the small arrow there.</span></li>
+        <li><b>Press left Ctrl and point</b></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="join">
+    <div class="head">
+      <h2 data-words>Help it get better</h2>
+    </div>
+    <div class="join">
+      <a class="tile soft rise" data-link="github" href="https://github.com/ShiroCotton/sanzhi"><h3>Read the code</h3><p>The whole app is on GitHub. Build it yourself, or send a change.</p><span class="go">Open GitHub</span></a>
+      <a class="tile butter rise" data-link="issues" href="https://github.com/ShiroCotton/sanzhi/issues/new?template=wrong-reading.yml"><h3>Fix a reading</h3><p>Many characters have more than one reading. Send us the sentence it got wrong.</p><span class="go">Report it</span></a>
+      <a class="tile sky-blue rise" data-link="donate" href="#join"><h3>Donate</h3><p>Help us make the app better.</p><span class="go">Donate</span></a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot" id="foot">
+  <div class="sky"></div>
+  <canvas class="field" id="field2" aria-hidden="true"></canvas>
+  <div class="foot-text">
+    <h2 lang="zh" class="zh"><span class="w big" data-w="慢慢来">慢慢来</span></h2>
+    <p>Take your time.</p>
+    <div class="row">
+      <a class="btn for-mac" data-link="mac" href="https://github.com/ShiroCotton/sanzhi/releases/latest/download/Sanzhi-Mac.zip">Download for Mac</a>
+      <a class="btn for-win" data-link="win" href="https://github.com/ShiroCotton/sanzhi/releases/latest/download/Sanzhi-Windows.zip">Download for Windows</a>
+    </div>
+  </div>
+  <div class="fine-print">
+    <p>Sanzhi is free for personal use. Dictionary: <a href="https://cc-cedict.org">CC-CEDICT</a>, shortened, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+    <p><a data-link="github" href="https://github.com/ShiroCotton/sanzhi">GitHub</a><a data-link="licence" href="https://github.com/ShiroCotton/sanzhi/blob/main/LICENSE.md">Licence</a><a data-link="donate" href="#join">Donate</a></p>
+  </div>
+</footer>
+
+<div class="card" id="card">
+  <img class="peek" alt="" src="assets/head-shiro.webp">
+  <div class="body">
+    <div class="top"><b lang="zh"></b><button type="button" class="ic snd" aria-label="Play the sound"></button><button type="button" class="ic add" aria-label="Save this word"></button></div>
+    <span class="py"></span>
+    <span class="en"></span>
+    <div class="chars"></div>
+  </div>
+</div>
+<div class="note-pop" id="pop" role="status"></div>
+<script src="main.js"></script>
+</body>
+</html>

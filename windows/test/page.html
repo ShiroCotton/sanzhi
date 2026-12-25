@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh"><meta charset="utf-8"><title>sanzhi</title>
+<!-- A page to test Sanzhi on Windows. It writes the place of every word into its title, for `--drive`. -->
+<style>
+body { margin: 0; font: 15px/1.8 "Segoe UI", "Microsoft YaHei UI", sans-serif; color: #222; background: #fff }
+main { padding: 24px 40px; max-width: 760px }
+b { font-weight: inherit }
+h1 { font-size: 26px; line-height: 1.4 }
+.s { font-size: 13px; color: #555 } .t { font-size: 12px }
+.chat p { background: #e8f1ff; border-radius: 12px; padding: 8px 14px; width: max-content; max-width: 80% } .chat p:nth-child(2n) { background: #f2f2f2; margin-left: 140px }
+.dark { background: #22252b; color: #eee; padding: 14px 40px; margin: 0 -40px }
+.serif { font-family: SimSun, serif; font-size: 16px }
+.sign { height: 200px; line-height: 200px; text-align: center; font-size: 110px; color: #f3cf7a; letter-spacing: 24px; background: repeating-linear-gradient(3deg, #5d2b14 0 9px, #6e3519 9px 13px, #57270f 13px 24px) }
+.video { height: 230px; margin-top: 24px; display: flex; align-items: end; justify-content: center; color: #fff; font-size: 24px; text-shadow: 0 0 3px #000, 0 0 3px #000; background: linear-gradient(100deg, #274b63, #7a5a3c, #35563d, #274b63) 0 0 / 300% 100%; animation: pan 6s linear infinite }
+.video p { visibility: hidden; margin: 0 0 14px } .video p.now { visibility: visible }
+@keyframes pan { to { background-position: -300% 0 } }
+</style>
+<main>
+<h1>这家<b>餐厅</b>的牛肉面很<b>好吃</b></h1>
+<p>我的狗<b>喜欢</b>在<b>公园</b>里<b>散步</b>，每天<b>早上</b>都要出去。它<b>非常</b><b>聪明</b>，也很<b>温柔</b>。</p>
+<p class="s">今天的<b>天气</b>很好，我们<b>一起</b>去<b>吃饭</b>吧。你<b>知道</b>哪里有便宜的饭馆吗？</p>
+<div class="chat"><p>你<b>昨天</b><b>晚上</b>几点<b>睡觉</b>？</p><p>我<b>十二</b>点才睡，现在还没<b>起床</b>。</p><p>别<b>忘记</b>带<b>雨伞</b>，下午会<b>下雨</b>。</p></div>
+<p class="t">明天<b>下午</b>三点<b>见面</b>，请大家<b>准备</b>好<b>材料</b>。如果来不了，请<b>提前</b>告诉我。</p>
+<div class="dark"><p><b>周末</b>我想去<b>爬山</b>，<b>顺便</b>拍几张<b>照片</b>。</p></div>
+<p class="serif">学习<b>中文</b>需要<b>时间</b>，但是很<b>有意思</b>。每天<b>练习</b>一点，就会<b>进步</b>。</p>
+<p>点击<a href="#">这里</a>可以<b>查看</b> PDF 文件 (V2.1)，然后<b>下载</b>到<b>电脑</b>上。</p>
+<p>他<b>决定</b>换一份<b>工作</b>，因为现在的<b>公司</b>离家太远。<b>房间</b>里很<b>安静</b>，只听得见<b>钟表</b>的<b>声音</b>。</p>
+<p class="s">火车<b>已经</b>出发了，下一班要等<b>半个</b>小时。我们先去<b>超市</b>买点<b>水果</b>和<b>牛奶</b>。</p>
+<p>图书馆<b>星期一</b>不<b>开门</b>。老师说<b>考试</b>很<b>简单</b>，大家不用<b>担心</b>。</p>
+<p>孩子们在<b>院子</b>里<b>踢</b>球，<b>奶奶</b>在<b>厨房</b><b>做饭</b>。<b>窗户</b>外面有一棵很高的<b>苹果</b>树。</p>
+<p class="s">我<b>打算</b>明年去<b>旅行</b>，先坐<b>飞机</b>，再坐<b>地铁</b>。你有没有<b>兴趣</b>一起去？</p>
+<p>这本<b>词典</b>对<b>学生</b>很有<b>帮助</b>。遇到不<b>认识</b>的字，查一下就<b>明白</b>了。</p>
+<div style="height:500px"></div>
+<div class="sign"><b>茶馆</b></div>
+<div class="video"><p>我们<b>周末</b>一起去看<b>电影</b>吧。</p></div>
+</main>
+<script>
+let dx = null, dy = null;
+const tell = () => {
+  if (dx === null) return;
+  const k = devicePixelRatio;
+  // A big letter that is cut by the window can not be read.
+  const whole = e => { const r = e.getBoundingClientRect(); return !e.closest('.sign, .video') || r.top > 10 && r.bottom < innerHeight - 10 && getComputedStyle(e).visibility === 'visible' };
+  document.title = 'sanzhi ' + [...document.querySelectorAll('b')].filter(whole).map(e => { const r = e.getBoundingClientRect(); return e.textContent + ':' + Math.round((r.x + r.width / 2 + dx) * k) + ',' + Math.round((r.y + r.height / 2 + dy) * k); }).join(' ');
+};
+addEventListener('mousemove', e => { dx = e.screenX - e.clientX; dy = e.screenY - e.clientY; tell(); });
+addEventListener('scroll', tell, { passive: true });
+addEventListener('resize', tell);
+// The line comes into the video a moment after the video is in view. Nothing scrolls then.
+new IntersectionObserver(([v]) => setTimeout(() => { document.querySelector('.video p').classList.toggle('now', v.isIntersecting); tell() }, v.isIntersecting ? 1500 : 0), { threshold: .9 }).observe(document.querySelector('.video'));
+</script>
+</html>
